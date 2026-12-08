@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import type { PageMeta as Meta } from '../../data/pageMeta'
 import { links } from '../../lib/links'
+import { PageMeta } from './PageMeta'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
@@ -12,7 +14,8 @@ export interface LegalSection {
 
 interface LegalPageProps {
   title: string
-  description: string
+  /** Title, description and address of the page (data/pageMeta.ts). */
+  meta: Meta
   /** Date of the last change, shown to the reader, e.g. "11 de outubro de 2026". */
   updated: string
   /** The short version, shown first: most people read only this. */
@@ -34,15 +37,14 @@ const prose = [
 ].join(' ')
 
 /** Privacy and cookie policies: same layout, plain language first, details after. */
-export function LegalPage({ title, description, updated, summary, sections }: LegalPageProps) {
+export function LegalPage({ title, meta, updated, summary, sections }: LegalPageProps) {
   const otherPage = title.includes('Cookies')
     ? { href: links.privacy, label: 'Política de Privacidade' }
     : { href: links.cookies, label: 'Política de Cookies' }
 
   return (
     <div className="px-3 pt-3 sm:px-6 sm:pt-6">
-      <title>{`${title} — DevDrop`}</title>
-      <meta name="description" content={description} />
+      <PageMeta meta={meta} />
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-page px-2 pt-10 md:pt-16">

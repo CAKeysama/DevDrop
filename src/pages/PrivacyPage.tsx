@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { LegalPage, type LegalSection } from '../components/layout/LegalPage'
+import { privacyMeta } from '../data/pageMeta'
 import { links } from '../lib/links'
 
 /*
@@ -201,7 +202,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Política de Privacidade"
-      description="Como o DevDrop trata dados: sem cadastro, sem cookies, estatísticas anônimas e ferramentas que rodam no seu navegador."
+      meta={privacyMeta}
       updated="12 de outubro de 2026"
       summary={
         <ul>

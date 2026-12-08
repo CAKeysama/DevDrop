@@ -94,7 +94,6 @@ export default function Base64Page() {
       title="Base64"
       description="Codifica texto em Base64 e decodifica Base64 em texto, com suporte a Unicode."
       categoryId="developer"
-      metaDescription="Codifique e decodifique Base64 online com suporte total a Unicode e UTF-8. Rápido, seguro e 100% executado no cliente."
     >
       <div className="flex flex-col gap-6">
         {/* 2-Column Responsive Workspace */}

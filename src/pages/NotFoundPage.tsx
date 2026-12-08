@@ -3,10 +3,12 @@ import { ArrowUpRight } from 'lucide-react'
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
 import { ToolSearch } from '../components/landing/ToolSearch'
+import { PageMeta } from '../components/layout/PageMeta'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { ToolIcon } from '../components/tools/ToolIcon'
 import { ButtonLink } from '../components/ui/Button'
+import { notFoundMeta } from '../data/pageMeta'
 import { getToolHref } from '../data/tools'
 import { cn } from '../lib/cn'
 import { links } from '../lib/links'
@@ -114,8 +116,7 @@ export default function NotFoundPage() {
 
   return (
     <div className="px-3 pt-3 sm:px-6 sm:pt-6">
-      <title>Página não encontrada — DevDrop</title>
-      <meta name="robots" content="noindex" />
+      <PageMeta meta={notFoundMeta} />
       <SiteHeader />
 
       <main {...handlers} className="mx-auto w-full max-w-page px-2 pt-10 md:pt-16">

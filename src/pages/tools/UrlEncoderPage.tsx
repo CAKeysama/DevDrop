@@ -103,7 +103,6 @@ export default function UrlEncoderPage() {
       title="URL Encode/Decode"
       description="Codifica e decodifica textos para uso em URLs (percent-encoding)."
       categoryId="developer"
-      metaDescription="Codifique e decodifique parâmetros de URLs online. Suporte a encodeURIComponent e encodeURI com tratamento completo de erros."
     >
       <div className="flex flex-col gap-6">
         {/* 2-Column Responsive Workspace */}
