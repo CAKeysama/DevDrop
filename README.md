@@ -82,7 +82,8 @@ O site é hospedado na Vercel ([devdrop-tools.vercel.app](https://devdrop-tools.
   (o teste `src/deploy.test.ts` avisa).
 - `npm run preview` serve o build com os mesmos cabeçalhos de produção.
 - O endereço oficial vem da variável `SITE_URL` do projeto na Vercel (sitemap, robots.txt e imagem de prévia);
-  `devdrop-ten.vercel.app`, criado automaticamente, redireciona para ele.
+  `devdrop-ten.vercel.app`, criado automaticamente, redireciona para ele (as páginas, nunca `/assets/`: se o HTML
+  ficasse no domínio antigo e os scripts fossem para o novo, o CSP bloquearia tudo e a página ficaria em branco).
 
 ## 💡 Sugestões e privacidade
 

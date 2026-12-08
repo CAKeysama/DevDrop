@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8').replace(/\r\n/g, '\n')
 const vercel = JSON.parse(read('vercel.json')) as {
   buildCommand: string
+  redirects: Array<{ source: string; destination: string; has?: Array<{ type: string; value: string }> }>
   rewrites: Array<{ source: string; destination: string }>
   headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>
 }
@@ -24,6 +25,17 @@ describe('vercel.json', () => {
 
   it('serves every route from index.html (client-side routing)', () => {
     expect(vercel.rewrites).toContainEqual({ source: '/(.*)', destination: '/index.html' })
+  })
+
+  it('redirects the old domain without redirecting the built files', () => {
+    // If the old domain serves index.html but sends /assets/* to another origin, the CSP
+    // ('self') blocks every script and stylesheet and the page stays blank.
+    const old = vercel.redirects.filter((rule) => rule.has?.some((has) => has.type === 'host'))
+    expect(old.length).toBeGreaterThan(0)
+    expect(old).toContainEqual(expect.objectContaining({ source: '/' }))
+    for (const rule of old) {
+      expect(rule.source === '/' || rule.source.includes('(?!assets/)')).toBe(true)
+    }
   })
 
   it('refuses to deploy a build that fails lint or tests', () => {
