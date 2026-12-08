@@ -47,8 +47,18 @@ describe('Base64 Codec', () => {
     const invalid = 'SGVsbG8!!!@@@'
     const res = decodeBase64(invalid)
     expect(res.result).toBe('')
-    expect(res.error).toBeDefined()
-    expect(res.error).toContain('inválida')
+    expect(res.error).toBe('Caractere que não existe em Base64: `!`')
+    expect(res.hint).toMatch(/Apague esse caractere/)
+    expect([res.line, res.column]).toEqual([1, 8])
+  })
+
+  it('explains the other ways a Base64 can be broken, in Portuguese', () => {
+    expect(decodeBase64('YWJj=ZGVm').error).toBe('`=` no meio do Base64')
+    expect(decodeBase64('YWJjZ').error).toBe('Base64 incompleto')
+    // 0xFF 0xFE is not UTF-8 text.
+    expect(decodeBase64('//4=').error).toBe('Isso não decodifica para texto')
+    // The position points into the field as typed, leading blank lines included.
+    expect(decodeBase64('\n\n  YWJj ç').line).toBe(3)
   })
 
   it('handles empty inputs with friendly message', () => {

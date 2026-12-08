@@ -2,9 +2,15 @@
  * Robust UTF-8 Base64 encoding and decoding with full Unicode support.
  */
 
+import { positionAt } from '../position'
+
+/** On failure, `error` says what happened (a short title) and `hint` what to do about it. */
 export interface CodecResult {
   result: string
   error?: string
+  hint?: string
+  line?: number
+  column?: number
 }
 
 /**
@@ -12,7 +18,7 @@ export interface CodecResult {
  */
 export function encodeBase64(input: string): CodecResult {
   if (!input) {
-    return { result: '', error: 'A entrada está vazia. Digite ou cole um texto para codificar.' }
+    return { result: '', error: 'A entrada está vazia', hint: 'Digite ou cole um texto para codificar.' }
   }
 
   try {
@@ -24,9 +30,12 @@ export function encodeBase64(input: string): CodecResult {
       binary += String.fromCharCode(bytes[i])
     }
     return { result: btoa(binary) }
-  } catch (err) {
-    const error = err instanceof Error ? err : new Error(String(err))
-    return { result: '', error: `Erro ao codificar para Base64: ${error.message}` }
+  } catch {
+    return {
+      result: '',
+      error: 'Não foi possível codificar este texto',
+      hint: 'Ele pode ter um emoji ou símbolo cortado ao meio na cópia. Apague e digite de novo o último símbolo.',
+    }
   }
 }
 
@@ -36,7 +45,7 @@ export function encodeBase64(input: string): CodecResult {
 export function decodeBase64(input: string): CodecResult {
   const trimmed = input.trim()
   if (!trimmed) {
-    return { result: '', error: 'A entrada está vazia. Digite ou cole um Base64 para decodificar.' }
+    return { result: '', error: 'A entrada está vazia', hint: 'Digite ou cole um Base64 para decodificar.' }
   }
 
   // Basic regex check for Base64 (standard and URL-safe)
@@ -44,10 +53,7 @@ export function decodeBase64(input: string): CodecResult {
   const sanitized = trimmed.replace(/\s+/g, '')
   const base64Regex = /^[A-Za-z0-9+/_-]+={0,2}$/
   if (!base64Regex.test(sanitized)) {
-    return {
-      result: '',
-      error: 'Entrada Base64 inválida: contém caracteres não permitidos.',
-    }
+    return { result: '', ...explainInvalidBase64(input) }
   }
 
   try {
@@ -67,11 +73,41 @@ export function decodeBase64(input: string): CodecResult {
     const decoded = decoder.decode(bytes)
     return { result: decoded }
   } catch (err) {
-    const error = err instanceof Error ? err : new Error(String(err))
+    if (err instanceof TypeError) {
+      // TextDecoder with `fatal`: the bytes are not UTF-8 text.
+      return {
+        result: '',
+        error: 'Isso não decodifica para texto',
+        hint: 'O conteúdo parece binário (uma imagem, um arquivo compactado…) ou não está em UTF-8, então não dá para mostrar como texto.',
+      }
+    }
     return {
       result: '',
-      error: `Entrada Base64 inválida ou corrompida: ${error.message}`,
+      error: 'Base64 incompleto',
+      hint: 'Parece faltar um pedaço no final. Confira se o texto foi copiado inteiro.',
     }
+  }
+}
+
+/** Points at the first character that cannot be in Base64, in the input as typed. */
+function explainInvalidBase64(input: string): Omit<CodecResult, 'result'> {
+  const body = input.trimEnd().replace(/=+$/, '')
+  const offset = body.search(/[^A-Za-z0-9+/_\-\s]/)
+  if (offset === -1) {
+    return { error: 'Base64 inválido', hint: 'Confira se o texto foi copiado inteiro e sem nada a mais.' }
+  }
+  const char = body[offset]
+  if (char === '=') {
+    return {
+      error: '`=` no meio do Base64',
+      hint: 'O `=` só aparece no final, como preenchimento. Talvez sejam dois Base64 colados juntos: decodifique um de cada vez.',
+      ...positionAt(input, offset),
+    }
+  }
+  return {
+    error: `Caractere que não existe em Base64: \`${char}\``,
+    hint: 'Base64 só tem letras sem acento, números, `+` `/` (ou `-` `_`) e `=` no final. Apague esse caractere ou confira se colou o texto certo.',
+    ...positionAt(input, offset),
   }
 }
 

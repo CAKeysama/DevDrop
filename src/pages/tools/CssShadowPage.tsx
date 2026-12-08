@@ -45,7 +45,7 @@ export default function CssShadowPage() {
               <div role="img" aria-label="Prévia da sombra" className="size-36 rounded-3xl bg-white sm:size-44" style={{ boxShadow: buildBoxShadow(shadow) }} />
             </PreviewStage>
           </ToolPanel>
-          <CodeOutput id="css-shadow-output" label="CSS" value={shadowCss(shadow)} filename="devdrop-sombra.css" mimeType="text/css" minHeight="min-h-[72px]" />
+          <CodeOutput peek={false} id="css-shadow-output" label="CSS" value={shadowCss(shadow)} filename="devdrop-sombra.css" mimeType="text/css" minHeight="min-h-[72px]" />
         </div>
       </div>
     </ToolShell>

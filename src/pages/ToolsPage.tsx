@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { SiteFooter } from '../components/layout/SiteFooter'
@@ -7,6 +7,7 @@ import { CategoryPills } from '../components/tools/CategoryPills'
 import { categoryIcons } from '../components/tools/categoryIcons'
 import { SearchField } from '../components/ui/SearchField'
 import { categories, formatToolCount, getAvailableTools, isCategoryId, searchTools, type CategoryId, type Tool } from '../data/tools'
+import { useSlashShortcut } from '../hooks/useSlashShortcut'
 import { links } from '../lib/links'
 import { easeOut, listItem, listItemTransition, staggerDelay } from '../lib/motion'
 
@@ -49,6 +50,8 @@ function ToolCard({ tool }: { tool: Tool }) {
 
 export default function ToolsPage() {
   const [params, setParams] = useSearchParams()
+  const searchRef = useRef<HTMLInputElement>(null)
+  useSlashShortcut(searchRef)
   const query = params.get('q') ?? ''
   const categoryParam = params.get('category')
   const category = isCategoryId(categoryParam) ? categoryParam : null
@@ -94,6 +97,9 @@ export default function ToolsPage() {
         <div className="mt-8 flex flex-col gap-4">
           <form role="search" onSubmit={(event) => event.preventDefault()} className="max-w-xl">
             <SearchField
+              ref={searchRef}
+              shortcutHint
+              className="md:pr-14"
               label="Buscar ferramentas"
               placeholder="Buscar ferramenta: JSON, senha, CPF…"
               value={query}

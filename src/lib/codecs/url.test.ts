@@ -38,8 +38,15 @@ describe('URL Codec', () => {
     const invalid = 'https://devdrop.com.br?broken=%ZZ%E0'
     const res = decodeUrl(invalid)
     expect(res.result).toBe('')
-    expect(res.error).toBeDefined()
-    expect(res.error).toContain('sequência de escape percentual inválida')
+    expect(res.error).toBe('Sequência incompleta: `%ZZ`')
+    expect(res.hint).toMatch(/dois dígitos hexadecimais/)
+    expect(res.column).toBe(31)
+  })
+
+  it('points at a percent sequence that does not form a character', () => {
+    const res = decodeUrl('a=%C3%A1&b=%C3')
+    expect(res.error).toBe('`%C3` não forma um caractere')
+    expect(res.column).toBe(12)
   })
 
   it('handles empty input gracefully', () => {

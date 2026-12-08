@@ -136,7 +136,7 @@ export default function CssBorderPage() {
               <div role="img" aria-label="Prévia da borda" className="h-36 w-48 bg-white sm:h-44 sm:w-60" style={toStyle(buildBorder(border))} />
             </PreviewStage>
           </ToolPanel>
-          <CodeOutput id="css-border-output" label="CSS" value={borderCss(border)} filename="devdrop-borda.css" mimeType="text/css" minHeight="min-h-[96px]" />
+          <CodeOutput peek={false} id="css-border-output" label="CSS" value={borderCss(border)} filename="devdrop-borda.css" mimeType="text/css" minHeight="min-h-[96px]" />
         </div>
       </div>
     </ToolShell>
