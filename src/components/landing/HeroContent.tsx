@@ -1,7 +1,11 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { formatToolCount } from '../../data/tools'
+import { Link } from 'react-router-dom'
+import { formatToolCount, getTool, getToolHref } from '../../data/tools'
 import { links } from '../../lib/links'
-import { ButtonLink } from '../ui/Button'
+import { ToolSearch } from './ToolSearch'
+
+/** Shortcuts under the hero search: tools people reach for without knowing what to type. */
+const quickTools = ['json-formatter', 'cpf', 'password-generator'].map(getTool)
 
 export function HeroContent() {
   const reduceMotion = useReducedMotion()
@@ -29,12 +33,24 @@ export function HeroContent() {
         O DevDrop reúne em um só lugar formatadores, geradores, calculadoras e utilitários de texto e
         segurança. Para quem programa e para quem só precisa resolver algo rápido no navegador.
       </p>
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <ButtonLink href={links.tools}>Explorar ferramentas</ButtonLink>
-        <ButtonLink href="/#tools" variant="surface" className="px-6 py-3 text-[14px] max-sm:hidden">
-          Ver categorias
-        </ButtonLink>
-      </div>
+      {/* The search is the hero's main action: most visitors arrive knowing what they need. */}
+      <ToolSearch id="hero-tool-search" shortcut className="mt-8 max-w-[480px]" />
+      <p className="mt-3 hidden flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-muted md:flex">
+        <span>Mais usadas:</span>
+        {quickTools.map((tool) => (
+          <Link
+            key={tool.id}
+            to={getToolHref(tool)}
+            className="rounded-full px-1.5 py-0.5 font-semibold text-slate-600 underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+          >
+            {tool.name}
+          </Link>
+        ))}
+        <span aria-hidden="true">·</span>
+        <Link to={links.tools} className="rounded-full px-1.5 py-0.5 font-semibold text-slate-600 transition-colors hover:text-ink">
+          Ver todas
+        </Link>
+      </p>
     </motion.div>
   )
 }

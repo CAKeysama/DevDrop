@@ -1,5 +1,6 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { cn } from '../../../lib/cn'
+import { offsetAt } from '../../../lib/position'
 import { ErrorMessage } from './ErrorMessage'
 
 interface CodeInputProps {
@@ -44,6 +45,19 @@ export function CodeInput({
   const generatedId = useId()
   const inputId = explicitId || generatedId
   const errorId = `${inputId}-error`
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  /** Puts the cursor on the error and scrolls the field so that line shows. */
+  function jumpToError() {
+    const field = textareaRef.current
+    if (!field || !errorLine) return
+    const offset = offsetAt(value, errorLine, errorColumn ?? 1)
+    field.focus({ preventScroll: true })
+    field.setSelectionRange(offset, Math.min(offset + 1, value.length))
+    const lineHeight = parseFloat(getComputedStyle(field).lineHeight) || 20
+    field.scrollTop = Math.max(0, (errorLine - 3) * lineHeight)
+    field.scrollIntoView?.({ block: 'nearest' }) // absent in jsdom
+  }
 
   return (
     <div
@@ -62,6 +76,7 @@ export function CodeInput({
 
         <div className="relative">
           <textarea
+            ref={textareaRef}
             id={inputId}
             value={value}
             onChange={(e) => onChange(e.target.value)}
@@ -90,6 +105,7 @@ export function CodeInput({
           title={errorTitle}
           line={errorLine}
           column={errorColumn}
+          onJump={readOnly ? undefined : jumpToError}
           className="mt-3"
         />
       </div>

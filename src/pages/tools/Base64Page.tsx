@@ -6,6 +6,7 @@ import {
   CodeOutput,
   ExampleButton,
   PasteButton,
+  ToggleGroup,
   ToolShell,
 } from '../../components/tools/shared'
 import {
@@ -13,8 +14,8 @@ import {
   BASE64_TEXT_EXAMPLE,
   decodeBase64,
   encodeBase64,
+  type CodecResult,
 } from '../../lib/codecs/base64'
-import { cn } from '../../lib/cn'
 
 type Mode = 'encode' | 'decode'
 
@@ -22,31 +23,31 @@ export default function Base64Page() {
   const [mode, setMode] = useState<Mode>('encode')
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [problem, setProblem] = useState<CodecResult | null>(null)
 
   function processConversion(val: string, currentMode: Mode) {
     if (!val.trim()) {
       setOutput('')
-      setError(null)
+      setProblem(null)
       return
     }
 
     if (currentMode === 'encode') {
       const res = encodeBase64(val)
       if (res.error) {
-        setError(res.error)
+        setProblem(res)
         setOutput('')
       } else {
-        setError(null)
+        setProblem(null)
         setOutput(res.result)
       }
     } else {
       const res = decodeBase64(val)
       if (res.error) {
-        setError(res.error)
+        setProblem(res)
         setOutput('')
       } else {
-        setError(null)
+        setProblem(null)
         setOutput(res.result)
       }
     }
@@ -71,7 +72,7 @@ export default function Base64Page() {
   function handleClear() {
     setInput('')
     setOutput('')
-    setError(null)
+    setProblem(null)
   }
 
   function handleLoadExample() {
@@ -110,8 +111,10 @@ export default function Base64Page() {
                 ? 'Digite ou cole o texto que deseja codificar…'
                 : 'Cole o código Base64 para decodificar (ex: SGVsbG8gV29ybGQ=)…'
             }
-            error={error}
-            errorTitle="Não foi possível converter"
+            error={problem ? (problem.hint ?? problem.error) : null}
+            errorTitle={problem?.error}
+            errorLine={problem?.line}
+            errorColumn={problem?.column}
             actions={
               <>
                 <ExampleButton onLoadExample={handleLoadExample} label="Exemplo" />
@@ -126,43 +129,25 @@ export default function Base64Page() {
                   <kbd className="font-sans font-medium text-slate-600">⌘ + Enter</kbd> no Mac) executa a ação principal.
                 </p>
 
-                {/* Mode Selector */}
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[12px] font-medium text-muted">Operação</span>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleModeChange('encode')}
-                      className={cn(
-                        'cursor-pointer rounded-full px-4 py-1.5 text-[12px] font-semibold transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out active:scale-[0.97]',
-                        mode === 'encode'
-                          ? 'bg-navy text-white shadow-sm'
-                          : 'border border-slate-200/80 bg-white text-slate-600 hover:text-ink',
-                      )}
-                    >
-                      Texto → Base64 (Codificar)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleModeChange('decode')}
-                      className={cn(
-                        'cursor-pointer rounded-full px-4 py-1.5 text-[12px] font-semibold transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out active:scale-[0.97]',
-                        mode === 'decode'
-                          ? 'bg-navy text-white shadow-sm'
-                          : 'border border-slate-200/80 bg-white text-slate-600 hover:text-ink',
-                      )}
-                    >
-                      Base64 → Texto (Decodificar)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleModeChange(mode === 'encode' ? 'decode' : 'encode')}
-                      className="cursor-pointer inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-600 hover:text-ink transition-[color,background-color,border-color,scale] duration-150 ease-out active:scale-[0.97]"
-                    >
-                      <ArrowRightLeft className="size-3" aria-hidden="true" />
-                      <span>Inverter</span>
-                    </button>
-                  </div>
+                <div className="flex flex-wrap items-end gap-2">
+                  <ToggleGroup
+                    label="Operação"
+                    value={mode}
+                    onChange={handleModeChange}
+                    options={[
+                      { value: 'encode', label: 'Texto → Base64 (Codificar)' },
+                      { value: 'decode', label: 'Base64 → Texto (Decodificar)' },
+                    ]}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleModeChange(mode === 'encode' ? 'decode' : 'encode')}
+                    aria-label="Inverter operação e usar o resultado como entrada"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line-strong bg-white px-3.5 py-1.5 text-[12px] font-semibold text-slate-700 transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-ink hover:text-ink active:scale-[0.97]"
+                  >
+                    <ArrowRightLeft className="size-3" aria-hidden="true" />
+                    <span>Inverter</span>
+                  </button>
                 </div>
               </div>
             }

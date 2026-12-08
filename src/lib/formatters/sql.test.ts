@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatSql, SQL_EXAMPLE } from './sql'
+import { explainSqlError, formatSql, SQL_EXAMPLE } from './sql'
 
 describe('SQL Formatter lib', () => {
   it('formats a basic SQL query with uppercase keywords by default', async () => {
@@ -49,5 +49,24 @@ describe('SQL Formatter lib', () => {
     expect(res.result).toContain('SELECT')
     expect(res.result).toContain('INSERT INTO')
     expect(res.result).toContain('UPDATE')
+  })
+
+  it('explains parse errors in Portuguese, with the position in the field', async () => {
+    const unclosed = await formatSql('SELECT (a FROM t')
+    expect(unclosed.error).toBe('A consulta termina antes da hora')
+    expect(unclosed.hint).toMatch(/parêntese/)
+
+    const quote = await formatSql("\nSELECT a FROM t WHERE x = 'abc", { dialect: 'postgresql' })
+    expect(quote.error).toBe('Aspas não fechadas')
+    expect([quote.line, quote.column]).toEqual([2, 27])
+
+    const paren = await formatSql('SELECT a FROM t)')
+    expect(paren.error).toBe('Parêntese `)` sem par')
+  })
+
+  it('never shows the parser trace', () => {
+    const res = explainSqlError('Parse error: Unexpected "{" at line 1 column 27.\nSQL dialect used: "sql".', 'x')
+    expect(res.error).toBe('Trecho não reconhecido: `{`')
+    expect(explainSqlError('Something else', 'x').error).toBe('Não foi possível formatar o SQL')
   })
 })

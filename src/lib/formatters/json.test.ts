@@ -69,4 +69,43 @@ describe('JSON Formatter lib', () => {
     const formatted = formatJson(raw)
     expect(formatted.result).toContain('Olá mundo! 🇧🇷 café & coração')
   })
+
+  it('keeps big numbers and key order exactly as typed', () => {
+    const input = '{"2":1,"1":2,"id":12345678901234567890,"preco":1.10}'
+    expect(formatJson(input).result).toBe('{\n  "2": 1,\n  "1": 2,\n  "id": 12345678901234567890,\n  "preco": 1.10\n}')
+    expect(minifyJson(' [ 1 , {"a" : "x y" } ] ').result).toBe('[1,{"a":"x y"}]')
+  })
+
+  it('matches JSON.stringify layout for every indentation', () => {
+    const input = '{"a":[1,{"b":null,"c":[]}],"d":{},"e":"aspas \\" e \\\\ barra","f":-0.5}'
+    for (const indent of [2, 4, '\t'] as const) {
+      expect(formatJson(input, indent).result).toBe(JSON.stringify(JSON.parse(input), null, indent))
+    }
+  })
+
+  it.each([
+    ['{\n  "a": 1,\n}', 'Vírgula sobrando antes de `}`', 2, 9],
+    ['[1, 2,]', 'Vírgula sobrando antes de `]`', 1, 6],
+    ['{nome: 1}', 'Chave sem aspas: `nome`', 1, 2],
+    ["{'a': 1}", 'Chave entre aspas simples', 1, 2],
+    ['{"a" 1}', 'Faltam os dois-pontos depois de `"a"`', 1, 6],
+    ['{"a": 1 "b": 2}', 'Falta uma vírgula', 1, 9],
+    ['{"a": [1}', 'Esperávamos `]`, mas veio `}`', 1, 9],
+    ['{"a": 1', 'Falta fechar `{`', 1, 1],
+    ['{"a": "x\n"}', 'Aspas não fechadas', 1, 7],
+    ['{"a": True}', 'Use `true` em minúsculas', 1, 7],
+    ['{"a": 007}', 'Número com zero à esquerda', 1, 7],
+    ['{"a": \'x\'}', 'Texto entre aspas simples', 1, 7],
+    ['{"a": nada}', 'Texto sem aspas: `nada`', 1, 7],
+    ['{"pasta": "C:\\dados"}', 'Barra invertida inválida: `\\d`', 1, 14],
+    ['// comentário\n{}', 'Comentários não são permitidos em JSON', 1, 1],
+    ['{} {}', 'Conteúdo depois do fim do JSON', 1, 4],
+    ['\n\n   {"a": 1,}', 'Vírgula sobrando antes de `}`', 3, 11],
+  ])('explains %j in Portuguese, with its position', (input, error, line, column) => {
+    const res = validateJson(input)
+    expect(res.isValid).toBe(false)
+    expect(res.error).toBe(error)
+    expect(res.hint).toBeTruthy()
+    expect([res.line, res.column]).toEqual([line, column])
+  })
 })

@@ -28,7 +28,7 @@ export default function JsonFormatterPage() {
 
   const isPending = source !== input
   const output = result && !result.error ? result.result : ''
-  const error = result?.error
+  const error = result?.error ? (result.hint ?? result.error) : undefined
 
   function handleInsert(value: string) {
     setInput(value)
@@ -59,7 +59,7 @@ export default function JsonFormatterPage() {
           onKeyDown={handleKeyDown}
           placeholder='{"produto": "DevDrop", "versao": 1, "publico": ["desenvolvedores"]}…'
           error={isPending ? null : error}
-          errorTitle="JSON inválido"
+          errorTitle={result?.error}
           errorLine={result?.line}
           errorColumn={result?.column}
           actions={

@@ -21,8 +21,9 @@ export default function HashGeneratorPage() {
       .then((entries) => {
         if (!cancelled) setState({ source: deferredText, hashes: Object.fromEntries(entries), error: null })
       })
-      .catch((error: unknown) => {
-        if (!cancelled) setState({ source: deferredText, hashes: {}, error: error instanceof Error ? error.message : String(error) })
+      .catch(() => {
+        // Web Crypto's errors are technical and in English; what helps is what to try next.
+        if (!cancelled) setState({ source: deferredText, hashes: {}, error: 'Seu navegador recusou o cálculo. Recarregue a página ou tente em outro navegador.' })
       })
     return () => {
       cancelled = true
