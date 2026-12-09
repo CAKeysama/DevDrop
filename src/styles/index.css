@@ -378,3 +378,52 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Loading skeletons (components/layout/RouteSkeleton.tsx). Invisible for the first 400ms
+   (SKELETON_DELAY_MS in lib/skeletonTiming.ts): a page that loads faster replaces it before
+   it is ever seen, so a fast load never flashes. */
+.skeleton-reveal {
+  animation: skeleton-reveal 200ms var(--ease-out) 400ms backwards;
+}
+
+@keyframes skeleton-reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+.skeleton-bone {
+  --skeleton-bone: var(--color-slate-200);
+  --skeleton-glint: var(--color-slate-50);
+  /* One light sweeping across the whole screen (fixed attachment), not one per bone, so it
+     reads as "loading" and not as an empty page. */
+  background: linear-gradient(100deg, var(--skeleton-bone) 40%, var(--skeleton-glint) 50%, var(--skeleton-bone) 60%) fixed;
+  background-size: 200vw 100%;
+  animation: skeleton-shimmer 1.6s linear infinite;
+}
+
+.dark .skeleton-bone {
+  --skeleton-bone: var(--color-slate-200);
+  --skeleton-glint: var(--color-slate-300);
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100vw 0;
+  }
+  to {
+    background-position: -100vw 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No sweep: the bones stay still and flat. The reveal is still delayed, just not faded. */
+  .skeleton-bone {
+    animation: none;
+    background: var(--skeleton-bone);
+  }
+
+  .skeleton-reveal {
+    animation-duration: 1ms;
+  }
+}

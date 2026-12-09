@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { lazyRoutes } from '../routes'
 import { describe, expect, it } from 'vitest'
 import {
   categories,
@@ -36,7 +36,7 @@ describe('tool registry', () => {
 })
 
 describe('catalog completeness', () => {
-  const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf-8')
+  const routedPaths = lazyRoutes.map((route) => route.path)
 
   it('keeps every tool available, in the six categories', () => {
     expect(tools.length).toBeGreaterThanOrEqual(21)
@@ -45,10 +45,10 @@ describe('catalog completeness', () => {
     expect(tools.filter((tool) => tool.status !== 'available')).toEqual([])
   })
 
-  it('gives every tool its own route, registered in App.tsx', () => {
+  it('gives every tool its own route, registered in routes.ts', () => {
     for (const tool of tools) {
       expect(tool.path).toBe(`/tools/${tool.id}`)
-      expect(app, tool.id).toContain(`path="${tool.path}"`)
+      expect(routedPaths, tool.id).toContain(tool.path)
     }
   })
 

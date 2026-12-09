@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { THEME_STORAGE_KEY } from '../lib/theme'
 import CookiesPage from './CookiesPage'
 import PrivacyPage from './PrivacyPage'
+import { lazyRoutes } from '../routes'
 
 afterEach(() => {
   cleanup()
@@ -65,13 +66,11 @@ describe('routes', () => {
   it('registers both pages and links them from the footer', () => {
     // jsdom gives import.meta.url an http scheme, so read from the project root instead.
     const read = (path: string) => readFileSync(resolve(process.cwd(), 'src', path), 'utf8')
-    const app = read('App.tsx')
     const footer = read('components/layout/SiteFooter.tsx')
     const linksFile = read('lib/links.ts')
     expect(linksFile).toContain("privacy: '/privacidade'")
     expect(linksFile).toContain("cookies: '/cookies'")
-    expect(app).toContain('path="/privacidade"')
-    expect(app).toContain('path="/cookies"')
+    expect(lazyRoutes.map((route) => route.path)).toEqual(expect.arrayContaining(['/privacidade', '/cookies']))
     expect(footer).toContain('links.privacy')
     expect(footer).toContain('links.cookies')
   })
