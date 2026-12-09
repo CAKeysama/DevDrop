@@ -7,7 +7,7 @@ import { SiteHeader } from '../components/layout/SiteHeader'
 import { CategoryPills } from '../components/tools/CategoryPills'
 import { categoryIcons } from '../components/tools/categoryIcons'
 import { SearchField } from '../components/ui/SearchField'
-import { categories, formatToolCount, getAvailableTools, isCategoryId, searchTools, type CategoryId, type Tool } from '../data/tools'
+import { categories, formatToolCount, getAvailableTools, isCategoryId, searchToolsTolerant, type CategoryId, type Tool } from '../data/tools'
 import { catalogMeta } from '../data/pageMeta'
 import { useSlashShortcut } from '../hooks/useSlashShortcut'
 import { links } from '../lib/links'
@@ -58,7 +58,7 @@ export default function ToolsPage() {
   const categoryParam = params.get('category')
   const category = isCategoryId(categoryParam) ? categoryParam : null
 
-  const results = useMemo(() => searchTools(query, category), [query, category])
+  const { tools: results, correctedQuery } = useMemo(() => searchToolsTolerant(query, category), [query, category])
   const groups = useMemo(
     () =>
       // Groups follow the ranking: the category of the best result comes first.
@@ -108,8 +108,24 @@ export default function ToolsPage() {
         </div>
 
         <p aria-live="polite" className="mt-8 text-[13px] font-medium text-slate-500">
-          {results.length === 0 ? 'Nenhuma ferramenta' : formatToolCount(results)}
-          {query && <> para “{query}”</>}
+          {correctedQuery ? (
+            <>
+              Nada para “{query}”. Você quis dizer{' '}
+              <Link
+                to={buildHref(category, correctedQuery)}
+                replace
+                className="font-semibold text-ink underline underline-offset-2"
+              >
+                {correctedQuery}
+              </Link>
+              ? {formatToolCount(results)} abaixo.
+            </>
+          ) : (
+            <>
+              {results.length === 0 ? 'Nenhuma ferramenta' : formatToolCount(results)}
+              {query && <> para “{query}”</>}
+            </>
+          )}
         </p>
 
         {/* popLayout: what leaves is taken out of the flow at once, so the rest slides into
