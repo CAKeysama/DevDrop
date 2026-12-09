@@ -5,6 +5,7 @@ import '@fontsource-variable/bricolage-grotesque/wght.css'
 import './styles/index.css'
 import App from './App'
 import { reloadForNewVersion } from './lib/staleBuild'
+import { adoptStaticSkeleton, waitForSkeleton } from './lib/skeletonTiming'
 
 // A page chunk from a previous deploy failed to load: reload once to get the current build.
 // preventDefault keeps Vite from throwing; if it already reloaded, the error reaches
@@ -13,8 +14,20 @@ window.addEventListener('vite:preloadError', (event) => {
   if (reloadForNewVersion()) event.preventDefault()
 })
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = document.getElementById('root')!
+
+// The page's HTML already paints a skeleton (vite.config.ts). If it is on screen, the app
+// waits out its minimum time before replacing it, so it never blinks; otherwise it renders
+// right away and the skeleton is never seen.
+const skeletonOnScreen = adoptStaticSkeleton(root)
+
+function render() {
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}
+
+if (skeletonOnScreen) void waitForSkeleton().then(render)
+else render()

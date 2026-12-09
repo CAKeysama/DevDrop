@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { catalogMeta, homeMeta, indexablePages, notFoundMeta, toolMeta } from '../data/pageMeta'
 import { getTool } from '../data/tools'
-import { outputFile, renderPageHtml } from './prerender'
+import { outputFile, renderPageHtml, withModulePreloads, withRootContent } from './prerender'
+import { lazyRoutes, notFoundRoute } from '../routes'
 
 const SITE = 'https://devdrop-tools.vercel.app'
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8')
@@ -68,7 +69,7 @@ describe('renderPageHtml', () => {
 describe('indexable pages', () => {
   it('cover every route of the app, so no route answers 404 on reload', () => {
     // vercel.json has no catch-all rewrite: a route without a prerendered file is a 404.
-    const routes = [...read('src/App.tsx').matchAll(/<Route path="([^"]+)"/g)].map((match) => match[1]).filter((path) => path !== '*')
+    const routes = ['/', ...lazyRoutes.map((route) => route.path)]
     expect(routes.length).toBeGreaterThan(10)
     expect(indexablePages().map((page) => page.path).sort()).toEqual([...new Set(routes)].sort())
   })
@@ -83,5 +84,26 @@ describe('indexable pages', () => {
     expect(outputFile('/')).toBe('index.html')
     expect(outputFile('/tools')).toBe('tools.html')
     expect(outputFile('/tools/cpf')).toBe('tools/cpf.html')
+  })
+})
+
+describe('static body and preloads', () => {
+  it('puts the skeleton in #root and preloads only chunks the HTML does not load yet', () => {
+    const base = '<head>\n<link rel="modulepreload" crossorigin href="/assets/main.js">\n  </head><body><div id="root"></div></body>'
+    const html = withModulePreloads(withRootContent(base, '<div data-skeleton="tool"></div>'), ['assets/main.js', 'assets/CpfPage.js'])
+    expect(html).toContain('<div id="root"><div data-skeleton="tool"></div></div>')
+    expect(html.match(/assets\/main\.js/g)).toHaveLength(1)
+    expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/CpfPage.js">')
+  })
+})
+
+describe('routes', () => {
+  it('give every page file in src/pages a route, and every route a page file', () => {
+    const files = [...readdirSync(resolve(process.cwd(), 'src/pages')), ...readdirSync(resolve(process.cwd(), 'src/pages/tools')).map((f) => `tools/${f}`)]
+      .filter((file) => /Page\.tsx$/.test(file))
+      .map((file) => file.replace(/\.tsx$/, ''))
+    const routed = ['LandingPage', notFoundRoute.page, ...lazyRoutes.map((route) => route.page)]
+    expect(new Set(routed).size).toBe(routed.length)
+    expect([...routed].sort()).toEqual(files.sort())
   })
 })

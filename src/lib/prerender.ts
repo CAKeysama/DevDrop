@@ -114,3 +114,23 @@ export function renderPageHtml(template: string, meta: PageMeta, siteUrl: string
 export function outputFile(path: string) {
   return path === '/' ? 'index.html' : `${path.slice(1)}.html`
 }
+
+/** Puts markup in the empty #root, painted before any JavaScript runs (the route's skeleton). */
+export function withRootContent(html: string, markup: string): string {
+  const root = '<div id="root"></div>'
+  if (!html.includes(root)) throw new Error('index.html sem <div id="root"></div>')
+  return html.replace(root, `<div id="root">${markup}</div>`)
+}
+
+/**
+ * Asks the browser for the page's own chunks while it is still parsing the HTML, instead of
+ * after the main bundle ran and the router picked the page (one round trip less). Files the
+ * HTML already loads are skipped.
+ */
+export function withModulePreloads(html: string, files: string[]): string {
+  const links = files
+    .filter((file) => !html.includes(`"/${file}"`))
+    .map((file) => `    <link rel="modulepreload" crossorigin href="/${escapeAttr(file)}">\n`)
+    .join('')
+  return links ? html.replace('</head>', `${links}  </head>`) : html
+}
