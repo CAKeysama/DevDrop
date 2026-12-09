@@ -7,7 +7,9 @@ import {
   getToolHref,
   getToolsByCategory,
   isCategoryId,
+  editDistance,
   searchTools,
+  searchToolsTolerant,
   showcaseToolIds,
   tools,
 } from './tools'
@@ -152,5 +154,59 @@ describe('formatToolCount', () => {
   it('omits the empty side', () => {
     expect(formatToolCount()).toBe(`${tools.length} disponíveis`)
     expect(formatToolCount([planned])).toBe('1 em breve')
+  })
+})
+
+describe('editDistance', () => {
+  it('counts insertions, deletions, swaps and adjacent transpositions as one edit', () => {
+    expect(editDistance('cpg', 'cpf')).toBe(1)
+    expect(editDistance('jsno', 'json')).toBe(1)
+    expect(editDistance('bse64', 'base64')).toBe(1)
+    expect(editDistance('senhaa', 'senha')).toBe(1)
+    expect(editDistance('json', 'json')).toBe(0)
+    expect(editDistance('abc', 'xyz')).toBe(3)
+  })
+
+  it('gives up past the limit', () => {
+    expect(editDistance('json', 'uuid', 1)).toBe(2)
+  })
+})
+
+describe('searchToolsTolerant', () => {
+  const ids = (query: string, category?: Parameters<typeof searchToolsTolerant>[1]) =>
+    searchToolsTolerant(query, category).tools.map((tool) => tool.id)
+
+  it('suggests the closest tool for a typo', () => {
+    expect(searchToolsTolerant('cpg')).toEqual({ tools: [tools.find((tool) => tool.id === 'cpf')], correctedQuery: 'cpf' })
+    expect(ids('jsno')[0]).toBe('json-formatter')
+    expect(ids('bse64')).toContain('base64')
+    expect(ids('snha')).toContain('password-generator')
+    expect(ids('uiid')).toContain('uuid')
+    expect(ids('porcentgem')).toEqual(['percentage'])
+    expect(ids('contdor de palavras')[0]).toBe('word-counter')
+  })
+
+  it('fixes only the misspelled word and keeps the rest as typed', () => {
+    expect(searchToolsTolerant('gerador de cpg').correctedQuery).toBe('gerador de cpf')
+    expect(searchToolsTolerant('formatar jsno').correctedQuery).toBe('formatar json')
+    expect(ids('gerador de cpg')).toContain('cpf')
+  })
+
+  it('leaves correct queries alone', () => {
+    for (const query of ['cpf', 'json', 'senha força', 'formatar', '']) {
+      const result = searchToolsTolerant(query)
+      expect(result.correctedQuery).toBeNull()
+      expect(result.tools).toEqual(searchTools(query))
+    }
+  })
+
+  it('does not guess from very short or unrelated words', () => {
+    expect(searchToolsTolerant('xyzzy')).toEqual({ tools: [], correctedQuery: null })
+    expect(searchToolsTolerant('zq').correctedQuery).toBeNull()
+  })
+
+  it('corrects within the chosen category', () => {
+    expect(ids('sombar', 'css')).toEqual(['css-shadow'])
+    expect(searchToolsTolerant('cpg', 'css').tools.every((tool) => tool.categoryId === 'css')).toBe(true)
   })
 })

@@ -561,6 +561,111 @@ export function searchTools(query: string, categoryId?: CategoryId | null): Tool
     .map((item) => item.entry.tool)
 }
 
+/**
+ * Edit distance with adjacent swaps counting as one edit (optimal string alignment), so
+ * "jsno" is 1 away from "json", like "cpg" is from "cpf". Gives up past `max`.
+ */
+export function editDistance(a: string, b: string, max = Infinity): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1
+  let before: number[] = []
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i]
+    let rowMin = i
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      let value = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) value = Math.min(value, before[j - 2] + 1)
+      current.push(value)
+      rowMin = Math.min(rowMin, value)
+    }
+    if (rowMin > max) return max + 1
+    before = previous
+    previous = current
+  }
+  return previous[b.length]
+}
+
+/** Typos tolerated for a word of this length: none for 1–2 letters, 1 up to 4, then 2. */
+function allowedTypos(length: number) {
+  if (length <= 2) return 0
+  if (length <= 4) return 1
+  return 2
+}
+
+/**
+ * The known word closest to a term that matches nothing, or null when none is close
+ * enough. Ties go to words of tool names, then to words starting with the same letter,
+ * then to the most common word.
+ */
+function closestWord(term: string, pool: IndexedTool[]): string | null {
+  const max = allowedTypos(term.length)
+  if (max === 0 || /^\d+$/.test(term)) return null
+
+  const candidates = new Map<string, { name: boolean; count: number }>()
+  for (const entry of pool) {
+    for (const word of new Set(entry.words)) {
+      const known = candidates.get(word) ?? { name: false, count: 0 }
+      known.name ||= entry.nameWords.includes(word)
+      known.count++
+      candidates.set(word, known)
+    }
+  }
+
+  let best: { word: string; distance: number; name: boolean; sameStart: boolean; count: number } | null = null
+  for (const [word, { name, count }] of candidates) {
+    if (word.length <= 2) continue
+    const distance = editDistance(term, word, max)
+    if (distance > max) continue
+    const candidate = { word, distance, name, sameStart: word[0] === term[0], count }
+    if (
+      !best ||
+      candidate.distance < best.distance ||
+      (candidate.distance === best.distance &&
+        (Number(candidate.name) - Number(best.name) ||
+          Number(candidate.sameStart) - Number(best.sameStart) ||
+          candidate.count - best.count) > 0)
+    ) {
+      best = candidate
+    }
+  }
+  return best?.word ?? null
+}
+
+export interface ToolSearchResult {
+  tools: Tool[]
+  /** The query with its typos fixed ("cpg" → "cpf"), when the results come from it. */
+  correctedQuery: string | null
+}
+
+/**
+ * `searchTools`, forgiving typos: a word that matches no tool is swapped for the closest
+ * known word ("gerador de cpg" → "gerador de cpf") and the search runs again. The
+ * corrected query is returned so the page can say "Você quis dizer…".
+ */
+export function searchToolsTolerant(query: string, categoryId?: CategoryId | null): ToolSearchResult {
+  const pool = index.filter((entry) => !categoryId || entry.tool.categoryId === categoryId)
+  const fixes = new Map<string, string>()
+  for (const term of tokenize(query)) {
+    if (pool.some((entry) => scoreTerm(term, entry) > 0)) continue
+    const word = closestWord(term, pool)
+    if (word) fixes.set(term, word)
+  }
+
+  if (fixes.size > 0) {
+    // Fix the words as typed, keeping the rest of the query (spaces, accents) untouched.
+    const correctedQuery = query
+      .split(/(\s+)/)
+      .map((part) => fixes.get(normalize(part)) ?? part)
+      .join('')
+      .trim()
+    const found = searchTools(correctedQuery, categoryId)
+    if (found.length > 0) return { tools: found, correctedQuery }
+  }
+
+  return { tools: searchTools(query, categoryId), correctedQuery: null }
+}
+
 /** Available tools, in registry order. */
 export function getAvailableTools(): Tool[] {
   return tools.filter((tool) => tool.status === 'available')
