@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import { LegalPage, type LegalSection } from '../components/layout/LegalPage'
 import { ActionButton } from '../components/tools/shared/ActionButton'
+import { cookiesMeta } from '../data/pageMeta'
 import { links } from '../lib/links'
 import { clearThemePreference, hasStoredTheme, subscribeTheme, THEME_STORAGE_KEY } from '../lib/theme'
 
@@ -157,7 +158,7 @@ export default function CookiesPage() {
   return (
     <LegalPage
       title="Política de Cookies"
-      description="O DevDrop não usa cookies. Saiba o que fica guardado no seu navegador e como apagar."
+      meta={cookiesMeta}
       updated="12 de outubro de 2026"
       summary={
         <ul>

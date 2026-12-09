@@ -1,12 +1,14 @@
 import { useMemo, useRef } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { PageMeta } from '../components/layout/PageMeta'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { CategoryPills } from '../components/tools/CategoryPills'
 import { categoryIcons } from '../components/tools/categoryIcons'
 import { SearchField } from '../components/ui/SearchField'
 import { categories, formatToolCount, getAvailableTools, isCategoryId, searchTools, type CategoryId, type Tool } from '../data/tools'
+import { catalogMeta } from '../data/pageMeta'
 import { useSlashShortcut } from '../hooks/useSlashShortcut'
 import { links } from '../lib/links'
 import { easeOut, listItem, listItemTransition, staggerDelay } from '../lib/motion'
@@ -78,11 +80,7 @@ export default function ToolsPage() {
 
   return (
     <div className="px-3 pt-3 sm:px-6 sm:pt-6">
-      <title>Todas as ferramentas — DevDrop</title>
-      <meta
-        name="description"
-        content="Catálogo do DevDrop: formatadores, geradores de dados, CSS, segurança, texto e calculadoras, direto no navegador e sem cadastro."
-      />
+      <PageMeta meta={catalogMeta()} />
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-page px-2">

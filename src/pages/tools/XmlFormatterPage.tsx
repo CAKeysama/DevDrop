@@ -48,7 +48,6 @@ export default function XmlFormatterPage() {
       title="Formatador XML"
       description="Formata, minifica e valida a estrutura de um XML enquanto você digita."
       categoryId="developer"
-      metaDescription="Formatador XML online: formate tags e atributos, minifique e valide a sintaxe XML com indicação detalhada de erros."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <CodeInput

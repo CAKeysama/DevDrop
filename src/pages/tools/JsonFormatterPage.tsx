@@ -48,7 +48,6 @@ export default function JsonFormatterPage() {
       title="Formatador JSON"
       description="Formata, minifica e valida JSON enquanto você digita, apontando a linha do erro."
       categoryId="developer"
-      metaDescription="Formatador JSON online: embeleze, valide a sintaxe e minifique arquivos e payloads JSON com suporte a 2 espaços, 4 espaços ou tabulação."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <CodeInput

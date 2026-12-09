@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, ChevronRight, Lock } from 'lucide-react'
 import { SiteHeader } from '../../layout/SiteHeader'
 import { SiteFooter } from '../../layout/SiteFooter'
+import { PageMeta } from '../../layout/PageMeta'
 import { categoryHref, links } from '../../../lib/links'
-import { categories, getToolsByCategory, getToolHref, type CategoryId } from '../../../data/tools'
+import { toolMeta } from '../../../data/pageMeta'
+import { categories, getTool, getToolsByCategory, getToolHref, type CategoryId } from '../../../data/tools'
 import { ToolIcon } from '../ToolIcon'
 import { cn } from '../../../lib/cn'
 
@@ -15,7 +17,6 @@ interface ToolShellProps {
   title: string
   description: string
   categoryId?: CategoryId
-  metaDescription?: string
   notice?: ReactNode
   children: ReactNode
   className?: string
@@ -26,11 +27,11 @@ export function ToolShell({
   title,
   description,
   categoryId = 'developer',
-  metaDescription,
   notice,
   children,
   className,
 }: ToolShellProps) {
+  const tool = getTool(toolId)
   const category = categories.find((c) => c.id === categoryId)
   // A category can hold a dozen tools; the page shows a handful and links to the rest.
   const relatedTools = getToolsByCategory(categoryId)
@@ -39,11 +40,7 @@ export function ToolShell({
 
   return (
     <div className="px-3 pt-3 sm:px-6 sm:pt-6">
-      <title>{`${title} — DevDrop`}</title>
-      <meta
-        name="description"
-        content={metaDescription || `${title}: ${description} Rápido, seguro e direto no navegador.`}
-      />
+      <PageMeta meta={toolMeta(tool)} />
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-page px-2">

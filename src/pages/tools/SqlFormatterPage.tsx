@@ -77,7 +77,6 @@ export default function SqlFormatterPage() {
       title="Formatador SQL"
       description="Organiza consultas SQL em vários dialetos enquanto você digita, ou compacta em uma linha."
       categoryId="developer"
-      metaDescription="Formatador SQL online: embeleze queries SQL para PostgreSQL, MySQL, SQLite, T-SQL e mais. Organização de palavras-chave e indentação."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <CodeInput
