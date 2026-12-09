@@ -1,7 +1,8 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { cn } from '../../../lib/cn'
 import { CopyButton } from './CopyButton'
 import { DownloadButton } from './DownloadButton'
+import { ResultPeek } from './ResultPeek'
 
 interface CodeOutputProps {
   id?: string
@@ -16,6 +17,11 @@ interface CodeOutputProps {
   minHeight?: string
   /** Regular text instead of code: reading font, spell-friendly. */
   prose?: boolean
+  /**
+   * On phones, say "Resultado pronto" when a new result lands off screen (see ResultPeek).
+   * Off where a live preview already shows each change.
+   */
+  peek?: boolean
 }
 
 export function CodeOutput({
@@ -30,14 +36,18 @@ export function CodeOutput({
   className,
   minHeight = 'min-h-[220px] md:min-h-[260px]',
   prose = false,
+  peek = true,
 }: CodeOutputProps) {
   const generatedId = useId()
   const outputId = explicitId || generatedId
+  const cardRef = useRef<HTMLDivElement>(null)
+  const fieldRef = useRef<HTMLTextAreaElement>(null)
 
   return (
     <div
+      ref={cardRef}
       className={cn(
-        'flex flex-col justify-between rounded-3xl border border-slate-200/60 bg-white p-5 shadow-card transition-colors',
+        'flex scroll-mt-4 flex-col justify-between rounded-3xl border border-slate-200/60 bg-white p-5 shadow-card transition-colors',
         className,
       )}
     >
@@ -55,6 +65,7 @@ export function CodeOutput({
 
         <div className="relative">
           <textarea
+            ref={fieldRef}
             id={outputId}
             value={value}
             readOnly
@@ -72,6 +83,7 @@ export function CodeOutput({
       </div>
 
       {footer && <div className="mt-4 pt-3 border-t border-slate-100">{footer}</div>}
+      {peek && <ResultPeek targetRef={cardRef} focusRef={fieldRef} value={value} />}
     </div>
   )
 }

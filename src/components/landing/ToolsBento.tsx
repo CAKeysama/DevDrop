@@ -1,7 +1,6 @@
 import { categories, formatToolCount, type CategoryId } from '../../data/tools'
 import { CategoryPills } from '../tools/CategoryPills'
 import { ToolCategoryCard } from './ToolCategoryCard'
-import { ToolSearch } from './ToolSearch'
 
 /** Placement of each category in the 6-column grid. Categories come from the registry. */
 const layout: Record<CategoryId, { className: string; featured?: boolean; wide?: boolean }> = {
@@ -24,14 +23,11 @@ export function ToolsBento() {
             <br className="hidden sm:block" /> que você usa todo dia
           </h2>
           <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
-            Busque pelo nome ou escolha uma categoria: {formatToolCount()} em {categories.length} categorias, e todas
+            Escolha uma categoria: {formatToolCount()} em {categories.length} categorias, e todas
             funcionam direto no navegador.
           </p>
         </div>
-        <div className="flex flex-col gap-4">
-          <ToolSearch />
-          <CategoryPills />
-        </div>
+        <CategoryPills />
       </div>
 
       <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-6">

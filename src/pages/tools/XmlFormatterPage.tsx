@@ -28,7 +28,7 @@ export default function XmlFormatterPage() {
 
   const isPending = source !== input
   const output = result && !result.error ? result.result : ''
-  const error = result?.error
+  const error = result?.error ? (result.hint ?? result.error) : undefined
 
   function handleInsert(value: string) {
     setInput(value)
@@ -48,7 +48,6 @@ export default function XmlFormatterPage() {
       title="Formatador XML"
       description="Formata, minifica e valida a estrutura de um XML enquanto você digita."
       categoryId="developer"
-      metaDescription="Formatador XML online: formate tags e atributos, minifique e valide a sintaxe XML com indicação detalhada de erros."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <CodeInput
@@ -59,7 +58,7 @@ export default function XmlFormatterPage() {
           onKeyDown={handleKeyDown}
           placeholder="<root><item id='1'>valor</item></root>…"
           error={isPending ? null : error}
-          errorTitle="XML inválido"
+          errorTitle={result?.error}
           errorLine={result?.line}
           errorColumn={result?.column}
           actions={

@@ -58,7 +58,6 @@ export default function JwtDecoderPage() {
       title="Decodificador JWT"
       description="Mostra o header, o payload e as datas de um JWT, sem verificar a assinatura."
       categoryId="developer"
-      metaDescription="Decodificador JWT online: visualize Header, Payload, claims de expiração e dados de tokens JWT de forma 100% segura e no cliente."
     >
       <div className="flex flex-col gap-6">
         {/* Token Input Card */}

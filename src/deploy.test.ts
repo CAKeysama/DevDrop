@@ -7,7 +7,8 @@ const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8'
 const vercel = JSON.parse(read('vercel.json')) as {
   buildCommand: string
   redirects: Array<{ source: string; destination: string; has?: Array<{ type: string; value: string }> }>
-  rewrites: Array<{ source: string; destination: string }>
+  rewrites?: Array<{ source: string; destination: string }>
+  cleanUrls?: boolean
   headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>
 }
 const csp = vercel.headers.flatMap((rule) => rule.headers).find((header) => header.key === 'Content-Security-Policy')!.value
@@ -23,8 +24,11 @@ describe('vercel.json', () => {
     }
   })
 
-  it('serves every route from index.html (client-side routing)', () => {
-    expect(vercel.rewrites).toContainEqual({ source: '/(.*)', destination: '/index.html' })
+  it('serves each page from its own prerendered HTML, and a real 404 for anything else', () => {
+    // A catch-all rewrite to index.html would answer 200 for any path (soft 404) and hide the
+    // per-page HTML written by the build (src/lib/prerender.ts, which also checks the routes).
+    expect(vercel.rewrites ?? []).toEqual([])
+    expect(vercel.cleanUrls).toBe(true)
   })
 
   it('redirects the old domain without redirecting the built files', () => {

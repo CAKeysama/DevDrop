@@ -113,7 +113,7 @@ export default function CssGradientPage() {
           <ToolPanel title="Prévia" className="flex-1">
             <div role="img" aria-label="Prévia do gradiente" className="min-h-64 flex-1 rounded-2xl border border-slate-200/80 sm:min-h-72" style={{ background: buildGradient(gradient) }} />
           </ToolPanel>
-          <CodeOutput id="css-gradient-output" label="CSS" value={gradientCss(gradient)} filename="devdrop-gradiente.css" mimeType="text/css" minHeight="min-h-[72px]" />
+          <CodeOutput peek={false} id="css-gradient-output" label="CSS" value={gradientCss(gradient)} filename="devdrop-gradiente.css" mimeType="text/css" minHeight="min-h-[72px]" />
         </div>
       </div>
     </ToolShell>

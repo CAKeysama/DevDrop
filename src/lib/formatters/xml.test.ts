@@ -79,4 +79,24 @@ describe('XML Formatter lib', () => {
     expect(formatted.result).toContain('<registro id="0"')
     expect(formatted.result).toContain('</catalogo>')
   })
+
+  it.each([
+    ['<a><b></a>', 'Esperávamos `</b>`, mas veio `</a>`'],
+    ['<a></b>', 'Esperávamos `</a>`, mas veio `</b>`'],
+    ['<a>x</a>\n<b></b>', 'Mais de um elemento raiz'],
+    ['<a>x & y</a>', '`&` solto no texto'],
+    ['<a x="1" x="2"/>', 'O atributo `x` aparece duas vezes'],
+    ['<a x="1"y="2"/>', 'Falta espaço antes do atributo `y`'],
+    ['<a>', 'A tag `<a>` não foi fechada'],
+    ['texto', 'O texto não começa com uma tag'],
+  ])('explains %j in Portuguese', (input, error) => {
+    const res = validateXml(input)
+    expect(res.isValid).toBe(false)
+    expect(res.error).toBe(error)
+    expect(res.hint).toBeTruthy()
+  })
+
+  it('points into the field as typed, leading blank lines included', () => {
+    expect(validateXml('\n\n<a>\n  <b>\n</a>').line).toBe(5)
+  })
 })

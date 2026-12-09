@@ -6,6 +6,7 @@ import {
   CodeOutput,
   ExampleButton,
   PasteButton,
+  ToggleGroup,
   ToolShell,
 } from '../../components/tools/shared'
 import {
@@ -15,7 +16,7 @@ import {
   URL_RAW_EXAMPLE,
   type UrlEncodeType,
 } from '../../lib/codecs/url'
-import { cn } from '../../lib/cn'
+import type { CodecResult } from '../../lib/codecs/base64'
 
 type Mode = 'encode' | 'decode'
 
@@ -24,31 +25,31 @@ export default function UrlEncoderPage() {
   const [encodeType, setEncodeType] = useState<UrlEncodeType>('component')
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [problem, setProblem] = useState<CodecResult | null>(null)
 
   function processConversion(val: string, currentMode: Mode, currentType: UrlEncodeType) {
     if (!val.trim()) {
       setOutput('')
-      setError(null)
+      setProblem(null)
       return
     }
 
     if (currentMode === 'encode') {
       const res = encodeUrl(val, currentType)
       if (res.error) {
-        setError(res.error)
+        setProblem(res)
         setOutput('')
       } else {
-        setError(null)
+        setProblem(null)
         setOutput(res.result)
       }
     } else {
       const res = decodeUrl(val)
       if (res.error) {
-        setError(res.error)
+        setProblem(res)
         setOutput('')
       } else {
-        setError(null)
+        setProblem(null)
         setOutput(res.result)
       }
     }
@@ -80,7 +81,7 @@ export default function UrlEncoderPage() {
   function handleClear() {
     setInput('')
     setOutput('')
-    setError(null)
+    setProblem(null)
   }
 
   function handleLoadExample() {
@@ -102,7 +103,6 @@ export default function UrlEncoderPage() {
       title="URL Encode/Decode"
       description="Codifica e decodifica textos para uso em URLs (percent-encoding)."
       categoryId="developer"
-      metaDescription="Codifique e decodifique parâmetros de URLs online. Suporte a encodeURIComponent e encodeURI com tratamento completo de erros."
     >
       <div className="flex flex-col gap-6">
         {/* 2-Column Responsive Workspace */}
@@ -119,8 +119,10 @@ export default function UrlEncoderPage() {
                 ? 'Cole ou digite a URL/texto para codificar…'
                 : 'Cole a URL percent-encoded para decodificar (ex: https%3A%2F%2Fexemplo.com)…'
             }
-            error={error}
-            errorTitle="Não foi possível converter"
+            error={problem ? (problem.hint ?? problem.error) : null}
+            errorTitle={problem?.error}
+            errorLine={problem?.line}
+            errorColumn={problem?.column}
             actions={
               <>
                 <ExampleButton onLoadExample={handleLoadExample} label="Exemplo" />
@@ -137,42 +139,25 @@ export default function UrlEncoderPage() {
 
                 {/* Mode Selector and Type */}
                 <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-[12px] font-medium text-muted">Operação</span>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleModeChange('encode')}
-                        className={cn(
-                          'cursor-pointer rounded-full px-4 py-1.5 text-[12px] font-semibold transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out active:scale-[0.97]',
-                          mode === 'encode'
-                            ? 'bg-navy text-white shadow-sm'
-                            : 'border border-slate-200/80 bg-white text-slate-600 hover:text-ink',
-                        )}
-                      >
-                        Codificar (Encode)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleModeChange('decode')}
-                        className={cn(
-                          'cursor-pointer rounded-full px-4 py-1.5 text-[12px] font-semibold transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out active:scale-[0.97]',
-                          mode === 'decode'
-                            ? 'bg-navy text-white shadow-sm'
-                            : 'border border-slate-200/80 bg-white text-slate-600 hover:text-ink',
-                        )}
-                      >
-                        Decodificar (Decode)
-                      </button>
-                      <button
+                  <div className="flex flex-wrap items-end gap-2">
+                    <ToggleGroup
+                      label="Operação"
+                      value={mode}
+                      onChange={handleModeChange}
+                      options={[
+                        { value: 'encode', label: 'Codificar (Encode)' },
+                        { value: 'decode', label: 'Decodificar (Decode)' },
+                      ]}
+                    />
+                    <button
                         type="button"
                         onClick={() => handleModeChange(mode === 'encode' ? 'decode' : 'encode')}
-                        className="cursor-pointer inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-600 hover:text-ink transition-[color,background-color,border-color,scale] duration-150 ease-out active:scale-[0.97]"
+                        aria-label="Inverter operação e usar o resultado como entrada"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line-strong bg-white px-3.5 py-1.5 text-[12px] font-semibold text-slate-700 transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-ink hover:text-ink active:scale-[0.97]"
                       >
                         <ArrowRightLeft className="size-3" aria-hidden="true" />
                         <span>Inverter</span>
                       </button>
-                    </div>
                   </div>
 
                   {mode === 'encode' && (

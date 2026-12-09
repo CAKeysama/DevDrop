@@ -22,6 +22,8 @@ export interface Tool {
   /** Route of the tool once it is available. */
   path?: string
   keywords: string[]
+  /** Search-result snippet for the tool page; without it one is built from the description (data/pageMeta.ts). */
+  metaDescription?: string
 }
 
 export const categories: Category[] = [
@@ -66,6 +68,8 @@ export const tools: Tool[] = [
     status: 'available',
     path: '/tools/json-formatter',
     keywords: ['json', 'formatter', 'format', 'validar', 'validate', 'beautify', 'minificar', 'minify'],
+    metaDescription:
+      'Formatador JSON online: embeleze, valide a sintaxe e minifique arquivos e payloads JSON com suporte a 2 espaços, 4 espaços ou tabulação.',
   },
   {
     id: 'xml-formatter',
@@ -75,6 +79,8 @@ export const tools: Tool[] = [
     status: 'available',
     path: '/tools/xml-formatter',
     keywords: ['xml', 'formatter', 'format', 'validar', 'validate', 'minificar', 'minify'],
+    metaDescription:
+      'Formatador XML online: formate tags e atributos, minifique e valide a sintaxe XML com indicação detalhada de erros.',
   },
   {
     id: 'sql-formatter',
@@ -84,6 +90,8 @@ export const tools: Tool[] = [
     status: 'available',
     path: '/tools/sql-formatter',
     keywords: ['sql', 'formatter', 'format', 'query', 'consulta', 'beautify', 'banco de dados'],
+    metaDescription:
+      'Formatador SQL online: embeleze queries SQL para PostgreSQL, MySQL, SQLite, T-SQL e mais. Organização de palavras-chave e indentação.',
   },
   {
     id: 'base64',
@@ -93,6 +101,8 @@ export const tools: Tool[] = [
     status: 'available',
     path: '/tools/base64',
     keywords: ['base64', 'encode', 'decode', 'codificar', 'decodificar', 'utf8', 'unicode'],
+    metaDescription:
+      'Codifique e decodifique Base64 online com suporte total a Unicode e UTF-8. Rápido, seguro e 100% executado no cliente.',
   },
   {
     id: 'url-encoder',
@@ -102,6 +112,8 @@ export const tools: Tool[] = [
     status: 'available',
     path: '/tools/url-encoder',
     keywords: ['url', 'uri', 'encode', 'decode', 'codificar', 'decodificar', 'query', 'percent'],
+    metaDescription:
+      'Codifique e decodifique parâmetros de URLs online. Suporte a encodeURIComponent e encodeURI com tratamento completo de erros.',
   },
   {
     id: 'jwt-decoder',
@@ -111,6 +123,8 @@ export const tools: Tool[] = [
     status: 'available',
     path: '/tools/jwt-decoder',
     keywords: ['jwt', 'token', 'decode', 'decoder', 'claims', 'payload', 'header', 'json web token'],
+    metaDescription:
+      'Decodificador JWT online: visualize Header, Payload, claims de expiração e dados de tokens JWT de forma 100% segura e no cliente.',
   },
 
   {

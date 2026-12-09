@@ -45,8 +45,8 @@ export default function SqlFormatterPage() {
     } else if (action === 'compact') {
       Promise.resolve(compactSql(source)).then(settle)
     } else {
-      formatSql(source, { dialect, indent, keywordCase }).then(settle, (err: unknown) =>
-        settle({ result: '', error: `Erro inesperado ao formatar: ${err instanceof Error ? err.message : String(err)}` }),
+      formatSql(source, { dialect, indent, keywordCase }).then(settle, () =>
+        settle({ result: '', error: 'Não foi possível formatar o SQL', hint: 'Algo deu errado do nosso lado. Recarregue a página e tente de novo.' }),
       )
     }
 
@@ -77,7 +77,6 @@ export default function SqlFormatterPage() {
       title="Formatador SQL"
       description="Organiza consultas SQL em vários dialetos enquanto você digita, ou compacta em uma linha."
       categoryId="developer"
-      metaDescription="Formatador SQL online: embeleze queries SQL para PostgreSQL, MySQL, SQLite, T-SQL e mais. Organização de palavras-chave e indentação."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <CodeInput
@@ -87,8 +86,10 @@ export default function SqlFormatterPage() {
           onChange={setInput}
           onKeyDown={handleKeyDown}
           placeholder="SELECT c.nome, COUNT(p.id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id WHERE c.ativo = true GROUP BY c.nome…"
-          error={isPending ? null : result?.error}
-          errorTitle="Não foi possível formatar o SQL"
+          error={isPending || !result?.error ? null : (result.hint ?? result.error)}
+          errorTitle={result?.error}
+          errorLine={result?.line}
+          errorColumn={result?.column}
           actions={
             <>
               <ExampleButton onLoadExample={() => handleInsert(SQL_EXAMPLE)} label="Exemplo" />
