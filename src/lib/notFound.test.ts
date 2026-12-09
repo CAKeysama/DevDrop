@@ -35,3 +35,10 @@ describe('suggestTools', () => {
     expect(suggestTools('/gerador').tools.length).toBeLessThanOrEqual(3)
   })
 })
+
+describe('suggestTools with typos', () => {
+  it('finds the tool behind a misspelled address', () => {
+    expect(suggestTools('/tools/cpg').tools[0].id).toBe('cpf')
+    expect(suggestTools('/formatar-jsno').tools[0].id).toBe('json-formatter')
+  })
+})
